@@ -61,6 +61,7 @@ void AActionPortfolioCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	ASC->InitAbilityActorInfo(this, this);
+	ASC->GiveAbility(GA_LightAttack);
 }
 
 void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -78,6 +79,10 @@ void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AActionPortfolioCharacter::Look);
+
+
+		// GAS Ability TEST Code
+		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Started, this, &AActionPortfolioCharacter::OnAttack);
 	}
 	else
 	{
@@ -143,6 +148,11 @@ void AActionPortfolioCharacter::DoJumpEnd()
 {
 	// signal the character to stop jumping
 	StopJumping();
+}
+
+void AActionPortfolioCharacter::OnAttack()
+{
+	ASC->TryActivateAbilityByClass(GA_LightAttack);
 }
 
 void AActionPortfolioCharacter::TestGuardDamage()

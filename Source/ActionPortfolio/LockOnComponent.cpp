@@ -12,7 +12,6 @@ ULockOnComponent::ULockOnComponent()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = false;
 
-	// ...
 }
 
 
@@ -20,8 +19,6 @@ ULockOnComponent::ULockOnComponent()
 void ULockOnComponent::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// ...
 	
 
 }
@@ -32,7 +29,6 @@ void ULockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	// ...
 }
 
 void ULockOnComponent::TargetReleased(AActor* Target)
@@ -111,11 +107,9 @@ void ULockOnComponent::ToggleLockOn(FVector PlayerPosition)
 
 AActor* ULockOnComponent::FindLockOnTarget(FVector PawnLocation)
 {
-	//FName Tag = FName("LockOnTarget");
 	TArray<AActor*> FoundActors;
 	AActor* NewLockOnActor = nullptr;
 	UGameplayStatics::GetAllActorsWithInterface(GetWorld(), ULockOnTarget::StaticClass(), FoundActors);
-	//UGameplayStatics::GetAllActorsOfClassWithTag(GetWorld(), AActor::StaticClass(), Tag, FoundActors);
 	if (FoundActors.IsValidIndex(0))
 	{
 		for (AActor* FoundActor : FoundActors)

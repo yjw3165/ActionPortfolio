@@ -104,6 +104,16 @@ protected:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UGameplayEffect> GE_GuardDamage;
 
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UGameplayAbility> GA_LightAttack;
+
+	/** Jump Input Action */
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* AttackAction;
+
+	UFUNCTION()
+	void OnAttack();
+
 	UFUNCTION(Exec)
 	void TestGuardDamage();
 

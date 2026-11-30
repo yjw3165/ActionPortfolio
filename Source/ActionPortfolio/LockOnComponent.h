@@ -25,7 +25,6 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	UPROPERTY() TWeakObjectPtr<AActor> LockOnActor;
 	UFUNCTION() void TargetReleased(AActor* Target);
 	UFUNCTION() FVector GetLockOnLocation();
 	UFUNCTION() AActor* GetLockOnActor();
@@ -37,4 +36,7 @@ public:
 	bool IsLockedOn() const;
 
 	UPROPERTY(BlueprintAssignable) FOnLockOnChanged OnLockOnChanged;
+
+protected:
+	UPROPERTY() TWeakObjectPtr<AActor> LockOnActor;
 };
