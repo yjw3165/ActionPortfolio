@@ -11,6 +11,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "AbilitySystemComponent.h"
+#include "GameplayEffect.h"
 #include "ActionPortfolio.h"
 
 AActionPortfolioCharacter::AActionPortfolioCharacter()
@@ -142,6 +143,18 @@ void AActionPortfolioCharacter::DoJumpEnd()
 {
 	// signal the character to stop jumping
 	StopJumping();
+}
+
+void AActionPortfolioCharacter::TestGuardDamage()
+{
+	FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
+	FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, Context);
+	if (Spec.IsValid())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Execute TestGuardDamage"));
+		ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+		return;
+	}
 }
 
 UAbilitySystemComponent* AActionPortfolioCharacter::GetAbilitySystemComponent() const

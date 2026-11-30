@@ -101,6 +101,11 @@ protected:
 	TObjectPtr<UAbilitySystemComponent> ASC;
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UCombatAttributeSet> CombatAttributeSet;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UGameplayEffect> GE_GuardDamage;
+
+	UFUNCTION(Exec)
+	void TestGuardDamage();
 
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;

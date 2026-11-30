@@ -24,5 +24,6 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Combat")
 	FGameplayAttributeData MaxGuardGauge;
 	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, MaxGuardGauge);
-	
+
+	virtual void PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data) override;
 };
