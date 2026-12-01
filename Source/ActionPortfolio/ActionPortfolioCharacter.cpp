@@ -59,9 +59,9 @@ AActionPortfolioCharacter::AActionPortfolioCharacter()
 void AActionPortfolioCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
 	ASC->InitAbilityActorInfo(this, this);
 	ASC->GiveAbility(GA_LightAttack);
+	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetGuardGaugeAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnGuardGaugeChanged);
 }
 
 void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -166,6 +166,23 @@ void AActionPortfolioCharacter::TestGuardDamage()
 		return;
 	}
 }
+
+void AActionPortfolioCharacter::OnGuardGaugeChanged(const FOnAttributeChangeData& Data)
+{
+	if (Data.OldValue > 0 && Data.NewValue <= 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("OLD : %f || NEW : %f"), Data.OldValue, Data.NewValue);
+		FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
+		FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_Groggy, 1.f, Context);
+		
+		if (Spec.IsValid())
+		{
+			ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
+			return;
+		}
+	}
+}
+
 
 UAbilitySystemComponent* AActionPortfolioCharacter::GetAbilitySystemComponent() const
 {

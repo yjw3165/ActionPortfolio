@@ -107,6 +107,9 @@ protected:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UGameplayAbility> GA_LightAttack;
 
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UGameplayEffect> GE_Groggy;
+
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* AttackAction;
@@ -117,6 +120,7 @@ protected:
 	UFUNCTION(Exec)
 	void TestGuardDamage();
 
+	void OnGuardGaugeChanged(const FOnAttributeChangeData& Data);
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 };
