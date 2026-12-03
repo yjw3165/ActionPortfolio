@@ -12,7 +12,9 @@
 #include "InputActionValue.h"
 #include "AbilitySystemComponent.h"
 #include "GameplayEffect.h"
+#include "CombatGameplayTags.h"
 #include "ActionPortfolio.h"
+
 
 AActionPortfolioCharacter::AActionPortfolioCharacter()
 {
@@ -62,6 +64,7 @@ void AActionPortfolioCharacter::BeginPlay()
 	ASC->GiveAbility(GA_LightAttack);
 	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetHealthAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnHealthChanged);
 	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetPostureAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnPostureChanged);
+	ASC->RegisterGameplayTagEvent(Tag_Groggy).AddUObject(this,&AActionPortfolioCharacter::OnGroggyChanged);
 }
 
 void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -177,7 +180,6 @@ void AActionPortfolioCharacter::OnHealthChanged(const FOnAttributeChangeData& Da
 
 void AActionPortfolioCharacter::OnPostureChanged(const FOnAttributeChangeData& Data)
 {
-	UE_LOG(LogTemp, Warning, TEXT("POSTURE => OLD : %f || NEW : %f"), Data.OldValue, Data.NewValue);
 	if (Data.OldValue < CombatAttributeSet->GetMaxPosture() && Data.NewValue >= CombatAttributeSet->GetMaxPosture())
 	{
 		FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
@@ -188,6 +190,14 @@ void AActionPortfolioCharacter::OnPostureChanged(const FOnAttributeChangeData& D
 			ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
 			return;
 		}
+	}
+}
+
+void AActionPortfolioCharacter::OnGroggyChanged(const FGameplayTag Tag, int32 NewCount)
+{
+	if (NewCount == 0)
+	{
+		CombatAttributeSet->SetPosture(0.f);
 	}
 }
 

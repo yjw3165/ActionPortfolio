@@ -3,8 +3,7 @@
 
 #include "GA_LightAttack.h"
 #include "NativeGameplayTags.h"
-
-UE_DEFINE_GAMEPLAY_TAG_STATIC(Tag_Groggy, "State.Groggy");
+#include "CombatGameplayTags.h"
 
 UGA_LightAttack::UGA_LightAttack()
 {

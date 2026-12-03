@@ -122,6 +122,7 @@ protected:
 
 	void OnHealthChanged(const FOnAttributeChangeData& Data);
 	void OnPostureChanged(const FOnAttributeChangeData& Data);
+	void OnGroggyChanged(const FGameplayTag Tag, int32 NewCount);
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 };
