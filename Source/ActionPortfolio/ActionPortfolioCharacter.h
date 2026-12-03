@@ -120,7 +120,8 @@ protected:
 	UFUNCTION(Exec)
 	void TestGuardDamage();
 
-	void OnGuardGaugeChanged(const FOnAttributeChangeData& Data);
+	void OnHealthChanged(const FOnAttributeChangeData& Data);
+	void OnPostureChanged(const FOnAttributeChangeData& Data);
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 };

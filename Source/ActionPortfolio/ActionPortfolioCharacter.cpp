@@ -51,7 +51,6 @@ AActionPortfolioCharacter::AActionPortfolioCharacter()
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 
-	/* GAS TEST CODE*/
 	ASC = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 	CombatAttributeSet = CreateDefaultSubobject<UCombatAttributeSet>(TEXT("CombatAttributeSet"));
 }
@@ -61,7 +60,8 @@ void AActionPortfolioCharacter::BeginPlay()
 	Super::BeginPlay();
 	ASC->InitAbilityActorInfo(this, this);
 	ASC->GiveAbility(GA_LightAttack);
-	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetGuardGaugeAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnGuardGaugeChanged);
+	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetHealthAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnHealthChanged);
+	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetPostureAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnPostureChanged);
 }
 
 void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -81,7 +81,6 @@ void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AActionPortfolioCharacter::Look);
 
 
-		// GAS Ability TEST Code
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Started, this, &AActionPortfolioCharacter::OnAttack);
 	}
 	else
@@ -167,14 +166,23 @@ void AActionPortfolioCharacter::TestGuardDamage()
 	}
 }
 
-void AActionPortfolioCharacter::OnGuardGaugeChanged(const FOnAttributeChangeData& Data)
+
+void AActionPortfolioCharacter::OnHealthChanged(const FOnAttributeChangeData& Data)
 {
 	if (Data.OldValue > 0 && Data.NewValue <= 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("OLD : %f || NEW : %f"), Data.OldValue, Data.NewValue);
+		UE_LOG(LogTemp, Warning, TEXT("HEALTH == 0 : DEAD"));
+	}
+}
+
+void AActionPortfolioCharacter::OnPostureChanged(const FOnAttributeChangeData& Data)
+{
+	UE_LOG(LogTemp, Warning, TEXT("POSTURE => OLD : %f || NEW : %f"), Data.OldValue, Data.NewValue);
+	if (Data.OldValue < CombatAttributeSet->GetMaxPosture() && Data.NewValue >= CombatAttributeSet->GetMaxPosture())
+	{
 		FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
 		FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_Groggy, 1.f, Context);
-		
+
 		if (Spec.IsValid())
 		{
 			ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());

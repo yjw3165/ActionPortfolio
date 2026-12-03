@@ -18,12 +18,21 @@ public:
 	UCombatAttributeSet();
 
 	UPROPERTY(BlueprintReadOnly, Category = "Combat")
-	FGameplayAttributeData GuardGauge;
-	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, GuardGauge);
+	FGameplayAttributeData Health;
+	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, Health);
 
 	UPROPERTY(BlueprintReadOnly, Category = "Combat")
-	FGameplayAttributeData MaxGuardGauge;
-	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, MaxGuardGauge);
+	FGameplayAttributeData MaxHealth;
+	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, MaxHealth);
+
+	UPROPERTY(BlueprintReadOnly, Category = "Combat")
+	FGameplayAttributeData Posture;
+	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, Posture);
+
+	UPROPERTY(BlueprintReadOnly, Category = "Combat")
+	FGameplayAttributeData MaxPosture;
+	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, MaxPosture);
+
 
 	virtual void PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data) override;
 };
