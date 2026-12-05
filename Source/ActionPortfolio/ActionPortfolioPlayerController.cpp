@@ -17,7 +17,7 @@
 
 AActionPortfolioPlayerController::AActionPortfolioPlayerController()
 {
-	LockOnComponent = CreateDefaultSubobject<ULockOnComponent>(TEXT("LockOnComponent"));
+	LockOnComponent = CreateDefaultSubobject<ULockOnComponent>(TEXT("LockOnSystemComponent"));
 	
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = true;
@@ -25,8 +25,6 @@ AActionPortfolioPlayerController::AActionPortfolioPlayerController()
 
 void AActionPortfolioPlayerController::ToggleLockOn()
 {
-	//테스트중.
-	
 	LockOnComponent->ToggleLockOn(GetPawn()->GetActorLocation());
 }
 

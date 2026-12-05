@@ -37,6 +37,10 @@ ALockOnTestActor::ALockOnTestActor()
 		LockedOnMaterial = LockOnMaterialAsset.Object;
 
 	}
+
+	ASC = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
+	CombatAttributeSet = CreateDefaultSubobject<UCombatAttributeSet>(TEXT("CombatAttributeSet"));
+	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
 }
 
 // Called when the game starts or when spawned
@@ -44,6 +48,7 @@ void ALockOnTestActor::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	ASC->InitAbilityActorInfo(this, this);
 }
 
 // Called every frame
@@ -79,5 +84,10 @@ void ALockOnTestActor::ChangeLockOnMaterial(bool IsLockedOn)
 	{
 		SkeletalMeshComponent->SetMaterial(0, DefaultMaterial);
 	}
+}
+
+UAbilitySystemComponent* ALockOnTestActor::GetAbilitySystemComponent() const
+{
+	return ASC.Get();
 }
 

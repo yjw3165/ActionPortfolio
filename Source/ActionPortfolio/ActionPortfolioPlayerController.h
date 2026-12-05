@@ -67,4 +67,5 @@ protected:
 	bool ShouldUseTouchControls() const;
 
 	UFUNCTION() void HandleLockOnChanged(AActor* OldTarget, AActor* NewTarget);
+	
 };

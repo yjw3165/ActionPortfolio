@@ -13,6 +13,8 @@
 #include "AbilitySystemComponent.h"
 #include "GameplayEffect.h"
 #include "CombatGameplayTags.h"
+#include "LockOnComponent.h"
+#include "ActionPortfolioPlayerController.h"
 #include "ActionPortfolio.h"
 
 
@@ -165,6 +167,26 @@ void AActionPortfolioCharacter::TestGuardDamage()
 		UE_LOG(LogTemp, Warning, TEXT("Execute TestGuardDamage"));
 		ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
 		return;
+	}
+}
+
+void AActionPortfolioCharacter::TestEnemyDamage()
+{
+	
+	ULockOnComponent* TargetLockOnComponent = GetController()->GetComponentByClass<ULockOnComponent>();
+	if (TargetLockOnComponent != nullptr)
+	{
+		AActor* TargetActor = TargetLockOnComponent->GetLockOnActor();
+		if (TargetActor != nullptr)
+		{
+			UAbilitySystemComponent* TargetASC = TargetActor->GetComponentByClass<UAbilitySystemComponent>();
+			if (TargetASC != nullptr)
+			{
+					FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
+				FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, Context);
+				ASC->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), TargetASC);
+			}
+		}
 	}
 }
 

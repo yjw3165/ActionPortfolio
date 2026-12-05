@@ -5,13 +5,16 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LockOnTarget.h"
+#include "AbilitySystemInterface.h"
+#include "CombatAttributeSet.h"
+#include "CombatComponent.h"
 #include "LockOnTestActor.generated.h"
 
 class UStaticMeshComponent;
 class UMaterialInterface;
 
 UCLASS()
-class ACTIONPORTFOLIO_API ALockOnTestActor : public AActor, public ILockOnTarget
+class ACTIONPORTFOLIO_API ALockOnTestActor : public AActor, public ILockOnTarget, public IAbilitySystemInterface
 {
 	GENERATED_BODY()
 	
@@ -46,9 +49,19 @@ public:
 	virtual void OnLockedOn_Implementation() override;
 	virtual void OnLockReleased_Implementation() override;
 	virtual FVector GetLockOnPointLocation_Implementation() const override;
+
+	/* GAS */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UCombatComponent> CombatComponent;
+
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UAbilitySystemComponent> ASC;
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UCombatAttributeSet> CombatAttributeSet;
 	
 private:
 	void ChangeLockOnMaterial(bool IsLockedOn);
 
-
+public:
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 };

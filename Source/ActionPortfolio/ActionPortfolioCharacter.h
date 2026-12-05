@@ -121,6 +121,9 @@ protected:
 	UFUNCTION(Exec)
 	void TestGuardDamage();
 
+	UFUNCTION(Exec)
+	void TestEnemyDamage();
+
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 };
