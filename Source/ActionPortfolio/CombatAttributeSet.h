@@ -16,7 +16,6 @@ class ACTIONPORTFOLIO_API UCombatAttributeSet : public UAttributeSet
 	GENERATED_BODY()
 public:
 	UCombatAttributeSet();
-
 	UPROPERTY(BlueprintReadOnly, Category = "Combat")
 	FGameplayAttributeData Health;
 	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, Health);
@@ -32,7 +31,6 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Combat")
 	FGameplayAttributeData MaxPosture;
 	ATTRIBUTE_ACCESSORS_BASIC(UCombatAttributeSet, MaxPosture);
-
 
 	virtual void PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data) override;
 };

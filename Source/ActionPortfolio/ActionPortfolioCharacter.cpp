@@ -55,16 +55,15 @@ AActionPortfolioCharacter::AActionPortfolioCharacter()
 
 	ASC = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 	CombatAttributeSet = CreateDefaultSubobject<UCombatAttributeSet>(TEXT("CombatAttributeSet"));
+	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
 }
 
 void AActionPortfolioCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
 	ASC->InitAbilityActorInfo(this, this);
 	ASC->GiveAbility(GA_LightAttack);
-	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetHealthAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnHealthChanged);
-	ASC->GetGameplayAttributeValueChangeDelegate(CombatAttributeSet->GetPostureAttribute()).AddUObject(this, &AActionPortfolioCharacter::OnPostureChanged);
-	ASC->RegisterGameplayTagEvent(Tag_Groggy).AddUObject(this,&AActionPortfolioCharacter::OnGroggyChanged);
 }
 
 void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -168,39 +167,6 @@ void AActionPortfolioCharacter::TestGuardDamage()
 		return;
 	}
 }
-
-
-void AActionPortfolioCharacter::OnHealthChanged(const FOnAttributeChangeData& Data)
-{
-	if (Data.OldValue > 0 && Data.NewValue <= 0)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("HEALTH == 0 : DEAD"));
-	}
-}
-
-void AActionPortfolioCharacter::OnPostureChanged(const FOnAttributeChangeData& Data)
-{
-	if (Data.OldValue < CombatAttributeSet->GetMaxPosture() && Data.NewValue >= CombatAttributeSet->GetMaxPosture())
-	{
-		FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
-		FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_Groggy, 1.f, Context);
-
-		if (Spec.IsValid())
-		{
-			ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
-			return;
-		}
-	}
-}
-
-void AActionPortfolioCharacter::OnGroggyChanged(const FGameplayTag Tag, int32 NewCount)
-{
-	if (NewCount == 0)
-	{
-		CombatAttributeSet->SetPosture(0.f);
-	}
-}
-
 
 UAbilitySystemComponent* AActionPortfolioCharacter::GetAbilitySystemComponent() const
 {

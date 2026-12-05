@@ -7,6 +7,7 @@
 #include "Logging/LogMacros.h"
 #include "AbilitySystemInterface.h"
 #include "CombatAttributeSet.h"
+#include "CombatComponent.h"
 #include "ActionPortfolioCharacter.generated.h"
 
 class USpringArmComponent;
@@ -98,6 +99,9 @@ public:
 /* GAS TEST */
 protected:
 	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UCombatComponent> CombatComponent;
+
+	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UAbilitySystemComponent> ASC;
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UCombatAttributeSet> CombatAttributeSet;
@@ -106,9 +110,6 @@ protected:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UGameplayAbility> GA_LightAttack;
-
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<UGameplayEffect> GE_Groggy;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category = "Input")
@@ -120,9 +121,6 @@ protected:
 	UFUNCTION(Exec)
 	void TestGuardDamage();
 
-	void OnHealthChanged(const FOnAttributeChangeData& Data);
-	void OnPostureChanged(const FOnAttributeChangeData& Data);
-	void OnGroggyChanged(const FGameplayTag Tag, int32 NewCount);
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 };
