@@ -20,4 +20,16 @@ class ACTIONPORTFOLIO_API UGA_LightAttack : public UGameplayAbility
 		const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo,
 		const FGameplayEventData* TriggerEventData) override;
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
+	TObjectPtr<UAnimMontage> AttackMontage;
+
+	//몽타주 끝까지 재생 완료시 콜백
+	UFUNCTION()
+	void OnAttackMontageEnd();
+
+	//몽타주 중간에 끊겼을 시 콜백
+	UFUNCTION()
+	void OnAttackMontageCancelled();
 };
