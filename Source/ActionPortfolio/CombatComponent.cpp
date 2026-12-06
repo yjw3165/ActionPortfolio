@@ -60,6 +60,8 @@ void UCombatComponent::OnPostureChanged(const FOnAttributeChangeData & Data)
 
 void UCombatComponent::OnGroggyChanged(const FGameplayTag Tag, int32 NewCount)
 {
+	
+	UE_LOG(LogTemp, Warning, TEXT("%s : %s , %d"), *GetOwner()->GetName(), *Tag.ToString(), NewCount);
 	if (NewCount == 0)
 	{
 		ASC->SetNumericAttributeBase(UCombatAttributeSet::GetPostureAttribute(), 0.f);

@@ -32,4 +32,17 @@ public:
 	//몽타주 중간에 끊겼을 시 콜백
 	UFUNCTION()
 	void OnAttackMontageCancelled();
+
+	//Hit 했을 때 콜백
+	UFUNCTION()
+	void OnAttackHit(FGameplayEventData Playload);
+
+	//디버그 Sphere 정보
+	UPROPERTY(EditDefaultsOnly)
+	float AttackRange = 150.f;
+	UPROPERTY(EditDefaultsOnly)
+	float AttackRadius = 60.f;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<UGameplayEffect> GE_GuardDamage;
 };
