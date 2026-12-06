@@ -66,6 +66,10 @@ void UCombatComponent::OnGroggyChanged(const FGameplayTag Tag, int32 NewCount)
 	if (NewCount == 0)
 	{
 		ASC->SetNumericAttributeBase(UCombatAttributeSet::GetPostureAttribute(), 0.f);
+		OnGroggyChangedDelegate.Broadcast(false);
+
+		return;
 	}
+	OnGroggyChangedDelegate.Broadcast(true);
 }
 

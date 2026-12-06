@@ -20,9 +20,10 @@ ALockOnTestActor::ALockOnTestActor()
 	LockOnPoint->SetupAttachment(SceneRoot);
 	LockOnPointMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LockOnPointMesh"));
 	LockOnPointMesh->SetupAttachment(LockOnPoint);
+	LockOnPointMesh->SetVisibility(false);
 
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> DefaultMaterialAsset(TEXT("/Engine/MapTemplates/Materials/BasicAsset01.BasicAsset01"));
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> LockOnMaterialAsset(TEXT("/Engine/MapTemplates/Materials/BasicAsset03.BasicAsset03"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> GroggyMaterialAsset(TEXT("/Engine/MapTemplates/Materials/BasicAsset04.BasicAsset04"));
 
 	if (DefaultMaterialAsset.Succeeded())
 	{
@@ -31,11 +32,10 @@ ALockOnTestActor::ALockOnTestActor()
 		SkeletalMeshComponent->SetMaterial(0, DefaultMaterialAsset.Object);
 	}
 
-	if (LockOnMaterialAsset.Succeeded())
+	if (GroggyMaterialAsset.Succeeded())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Succedd to Load LockedOn Material"));
-		LockedOnMaterial = LockOnMaterialAsset.Object;
-
+		UE_LOG(LogTemp, Warning, TEXT("Success to Load Default Material"));
+		GroggyMaterial = GroggyMaterialAsset.Object;
 	}
 
 	ASC = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
@@ -49,6 +49,7 @@ void ALockOnTestActor::BeginPlay()
 	Super::BeginPlay();
 	
 	ASC->InitAbilityActorInfo(this, this);
+	CombatComponent->OnGroggyChangedDelegate.AddDynamic(this, &ALockOnTestActor::OnGroggy);
 }
 
 // Called every frame
@@ -60,12 +61,12 @@ void ALockOnTestActor::Tick(float DeltaTime)
 
 void ALockOnTestActor::OnLockedOn_Implementation()
 {
-	ChangeLockOnMaterial(true);
+	LockOnPointMesh->SetVisibility(true);
 }
 
 void ALockOnTestActor::OnLockReleased_Implementation()
 {
-	ChangeLockOnMaterial(false);
+	LockOnPointMesh->SetVisibility(false);
 }
 
 FVector ALockOnTestActor::GetLockOnPointLocation_Implementation() const
@@ -73,21 +74,20 @@ FVector ALockOnTestActor::GetLockOnPointLocation_Implementation() const
 	return LockOnPoint->GetComponentLocation();
 }
 
-void ALockOnTestActor::ChangeLockOnMaterial(bool IsLockedOn)
+UAbilitySystemComponent* ALockOnTestActor::GetAbilitySystemComponent() const
 {
-	if (IsLockedOn)
-	{
-		SkeletalMeshComponent->SetMaterial(0, LockedOnMaterial);
+	return ASC.Get();
+}
 
+void ALockOnTestActor::OnGroggy(bool bisGroggy)
+{
+	if (bisGroggy)
+	{
+		SkeletalMeshComponent->SetMaterial(0, GroggyMaterial);
 	}
 	else
 	{
 		SkeletalMeshComponent->SetMaterial(0, DefaultMaterial);
 	}
-}
-
-UAbilitySystemComponent* ALockOnTestActor::GetAbilitySystemComponent() const
-{
-	return ASC.Get();
 }
 

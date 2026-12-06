@@ -1,8 +1,9 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
+#include "AnimNotify_AttackHit.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "CombatGameplayTags.h"
-#include "AnimNotify_AttackHit.h"
+
 
 void UAnimNotify_AttackHit::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference)
 {

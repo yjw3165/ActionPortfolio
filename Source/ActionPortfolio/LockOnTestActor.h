@@ -43,8 +43,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Material")
 	UMaterialInterface* DefaultMaterial;
 
-	UPROPERTY(EditAnywhere , Category = "Material")
-	UMaterialInterface* LockedOnMaterial;
+	UPROPERTY(EditAnywhere, Category = "Material")
+	UMaterialInterface* GroggyMaterial;
+
 
 	virtual void OnLockedOn_Implementation() override;
 	virtual void OnLockReleased_Implementation() override;
@@ -58,10 +59,9 @@ public:
 	TObjectPtr<UAbilitySystemComponent> ASC;
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UCombatAttributeSet> CombatAttributeSet;
-	
-private:
-	void ChangeLockOnMaterial(bool IsLockedOn);
 
-public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
+	UFUNCTION()
+	void OnGroggy(bool bisGroggy);
 };

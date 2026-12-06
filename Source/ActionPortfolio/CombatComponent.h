@@ -8,6 +8,7 @@
 #include "CombatAttributeSet.h"
 #include "CombatComponent.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGroggyChangedDelegate, bool, bIsGroggy);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class ACTIONPORTFOLIO_API UCombatComponent : public UActorComponent
@@ -25,6 +26,10 @@ protected:
 public:	
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UGameplayEffect> GE_Groggy;
+
+	bool bIsGroggy = false;
+
+	UPROPERTY(BlueprintAssignable) FOnGroggyChangedDelegate OnGroggyChangedDelegate;
 
 protected:
 	UPROPERTY(VisibleAnywhere)
