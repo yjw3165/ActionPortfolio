@@ -111,19 +111,38 @@ void UGA_LightAttack::OnAttackHit(FGameplayEventData Playload)
 		//ASC 없음
 		return;
 	}
+	//일반 공격
+	FGameplayEffectContextHandle NormalAttackContext = ASC->MakeEffectContext();
+	FGameplayEffectSpecHandle NormalAttackSpec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, NormalAttackContext);
 
-	FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
-	FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, Context);
-	if (Spec.IsValid())
+	//그로기 상태 공격
+	FGameplayEffectContextHandle GroggyAttackContext = ASC->MakeEffectContext();
+	FGameplayEffectSpecHandle GroggyAttackSpec = ASC->MakeOutgoingSpec(GE_GroggyDamage, 1.f, GroggyAttackContext);
+
+	for (AActor* HitActor : HitActors)
 	{
-		for (AActor* HitActor : HitActors)
+		UAbilitySystemComponent* HitActorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor);
+		if (HitActorASC != nullptr)
 		{
-			UAbilitySystemComponent* HitActorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor);
-			if (HitActorASC != nullptr)
+			if (HitActorASC->HasMatchingGameplayTag(Tag_Groggy))
 			{
-				ASC->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), HitActorASC);
-				UE_LOG(LogTemp, Warning, TEXT("Hit Actor : %s"), *HitActor->GetName());
+				if (GroggyAttackSpec.IsValid())
+				{
+					ASC->ApplyGameplayEffectSpecToTarget(*GroggyAttackSpec.Data.Get(), HitActorASC);
+					UE_LOG(LogTemp, Warning, TEXT("Groggy Attack : Hit Actor : %s"), *HitActor->GetName());
+				}
+			}
+			else
+			{
+				if (NormalAttackSpec.IsValid())
+				{
+					ASC->ApplyGameplayEffectSpecToTarget(*NormalAttackSpec.Data.Get(), HitActorASC);
+					UE_LOG(LogTemp, Warning, TEXT("Normal Attack : Hit Actor : %s"), *HitActor->GetName());
+				}
 			}
 		}
 	}
+
+	
+
 }

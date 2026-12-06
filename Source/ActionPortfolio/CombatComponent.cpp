@@ -36,9 +36,10 @@ void UCombatComponent::BeginPlay()
 
 void UCombatComponent::OnHealthChanged(const FOnAttributeChangeData& Data)
 {
+	UE_LOG(LogTemp, Warning, TEXT("HP : %f"), Data.NewValue);
 	if (Data.OldValue > 0 && Data.NewValue <= 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("HEALTH == 0 : DEAD"));
+		UE_LOG(LogTemp, Warning, TEXT("DEAD"));
 	}
 }
 
