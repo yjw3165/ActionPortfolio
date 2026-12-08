@@ -50,6 +50,10 @@ void ALockOnTestActor::BeginPlay()
 	
 	ASC->InitAbilityActorInfo(this, this);
 	CombatComponent->OnGroggyChangedDelegate.AddDynamic(this, &ALockOnTestActor::OnGroggy);
+
+
+	
+	
 }
 
 // Called every frame
@@ -57,6 +61,11 @@ void ALockOnTestActor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	//Debugging HP / Posture Value
+	FString DebugText = FString::Printf(TEXT("HP : %.0f \n Posture : %.0f"), CombatAttributeSet->GetHealth(),CombatAttributeSet->GetPosture());
+	FVector ComponentLocation = LockOnPointMesh->GetComponentLocation();
+	FVector DebutTextLocation = FVector(ComponentLocation.X, ComponentLocation.Y, ComponentLocation.Z + 60);
+	DrawDebugString(GetWorld(), DebutTextLocation, DebugText, nullptr, FColor::Red, 0.0f,true,1.5f);
 }
 
 void ALockOnTestActor::OnLockedOn_Implementation()
