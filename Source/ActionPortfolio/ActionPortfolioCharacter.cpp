@@ -14,6 +14,7 @@
 #include "GameplayEffect.h"
 #include "CombatGameplayTags.h"
 #include "LockOnComponent.h"
+#include "AbilitySystemBlueprintLibrary.h"
 #include "ActionPortfolioPlayerController.h"
 #include "ActionPortfolio.h"
 
@@ -95,6 +96,10 @@ void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* Playe
 
 void AActionPortfolioCharacter::Move(const FInputActionValue& Value)
 {
+	if(ASC->HasMatchingGameplayTag(Tag_Attacking))
+	{
+		return;
+	}
 	// input is a Vector2D
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
@@ -155,7 +160,10 @@ void AActionPortfolioCharacter::DoJumpEnd()
 
 void AActionPortfolioCharacter::OnAttack()
 {
-	ASC->TryActivateAbilityByClass(GA_LightAttack);
+	if (!ASC->TryActivateAbilityByClass(GA_LightAttack))
+	{
+		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(this, Event_Attack_Input,FGameplayEventData());
+	}
 }
 
 void AActionPortfolioCharacter::TestGuardDamage()

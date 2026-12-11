@@ -13,6 +13,7 @@ UGA_LightAttack::UGA_LightAttack()
 {
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	ActivationBlockedTags.AddTag(Tag_Groggy);
+	ActivationOwnedTags.AddTag(Tag_Attacking);
 }
 
 void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
@@ -25,6 +26,10 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		return;
 	}
 	UE_LOG(LogTemp, Warning, TEXT("Attack!"));
+
+	//콤보 체크하기위한 인풋체크 변수 LastInputTime 초기화
+	LastInputTime = -1.f;
+	ComboIndex = 1;
 
 	//어빌리티 활성화 시 공격 몽타주 실행
 	UAbilityTask_PlayMontageAndWait* PlayMontageTask =
@@ -47,7 +52,23 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		//지정된 태그 수신되면 발동될 콜백함수 연결
 		WaitEventTask->EventReceived.AddDynamic(this, &UGA_LightAttack::OnAttackHit);
 		//활성화 준비
-		WaitEventTask->ReadyForActivation();
+		WaitEventTask->ReadyForActivation	();
+	}
+
+	UAbilityTask_WaitGameplayEvent* AttackInputWaitEventTask =
+		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_Attack_Input, nullptr, false, true);
+	if (AttackInputWaitEventTask)
+	{
+		AttackInputWaitEventTask->EventReceived.AddDynamic(this, &UGA_LightAttack::OnComboAttack);
+		AttackInputWaitEventTask->ReadyForActivation();
+	}
+
+	UAbilityTask_WaitGameplayEvent* ComboCheckWaitEventTast =
+		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_Combo_Check, nullptr, false, true);
+	if (ComboCheckWaitEventTast)
+	{
+		ComboCheckWaitEventTast->EventReceived.AddDynamic(this, &UGA_LightAttack::OnOnComboCheck);
+		ComboCheckWaitEventTast->ReadyForActivation();
 	}
 
 }
@@ -64,9 +85,11 @@ void UGA_LightAttack::OnAttackMontageCancelled()
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
 }
 
-void UGA_LightAttack::OnAttackHit(FGameplayEventData Playload)
+void UGA_LightAttack::OnAttackHit(FGameplayEventData Payload)
 {
 	UE_LOG(LogTemp, Warning, TEXT("OnAttackHit"));
+
+	
 
 	AActor* AttackActor = GetAvatarActorFromActorInfo();
 	if (AttackActor == nullptr)
@@ -111,6 +134,7 @@ void UGA_LightAttack::OnAttackHit(FGameplayEventData Playload)
 		//ASC 없음
 		return;
 	}
+
 	//일반 공격
 	FGameplayEffectContextHandle NormalAttackContext = ASC->MakeEffectContext();
 	FGameplayEffectSpecHandle NormalAttackSpec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, NormalAttackContext);
@@ -145,4 +169,29 @@ void UGA_LightAttack::OnAttackHit(FGameplayEventData Playload)
 
 	
 
+}
+
+void UGA_LightAttack::OnComboAttack(FGameplayEventData Payload)
+{
+	LastInputTime = GetWorld()->GetTimeSeconds();
+	UE_LOG(LogTemp, Warning, TEXT("Combo Input time : %f"), LastInputTime);
+}
+
+void UGA_LightAttack::OnOnComboCheck(FGameplayEventData PayLoad)
+{
+	float time = GetWorld()->GetTimeSeconds() - LastInputTime;
+	
+	if (time <= ComboBufferTime)
+	{
+		//다음 콤보
+		ComboIndex = ComboIndex + 1;
+		FName SectionName(*FString::Printf(TEXT("Attack%02d"), ComboIndex));
+		UE_LOG(LogTemp, Warning, TEXT("Time : %f , SectionName : %s"), time, *SectionName.ToString());
+
+		//다음 콤보 섹션으로 이동
+		MontageJumpToSection(SectionName);
+
+		//
+		LastInputTime = -1.f;
+	}
 }

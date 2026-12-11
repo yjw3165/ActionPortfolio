@@ -35,7 +35,22 @@ public:
 
 	//Hit 했을 때 콜백
 	UFUNCTION()
-	void OnAttackHit(FGameplayEventData Playload);
+	void OnAttackHit(FGameplayEventData Payload);
+
+	//콤보어택
+	UFUNCTION()
+	void OnComboAttack(FGameplayEventData Payload);
+	
+	UFUNCTION()
+	void OnOnComboCheck(FGameplayEventData PayLoad);
+
+	double LastInputTime = -1.f;
+
+	UPROPERTY(EditDefaultsOnly)
+	int32 ComboIndex = 0;
+
+	UPROPERTY(EditDefaultsOnly)
+	float ComboBufferTime = 0.3f;
 
 	//디버그 Sphere 정보
 	UPROPERTY(EditDefaultsOnly)
@@ -48,4 +63,6 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayEffect> GE_GroggyDamage;
+
+
 };
