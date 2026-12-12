@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Abilities/GameplayAbility.h"
+#include "AbilityTask_AttackTrace.h"
 #include "GA_LightAttack.generated.h"
 
 /**
@@ -58,6 +59,10 @@ public:
 
 	UFUNCTION()
 	void OnAttackWindowEnd(FGameplayEventData PayLoad);
+
+	//AbilityTask_AttackTrace
+	UPROPERTY()
+	TObjectPtr<UAbilityTask_AttackTrace> AbilityTask_AttackTrace;
 
 	//디버그 Sphere 정보
 	UPROPERTY(EditDefaultsOnly)

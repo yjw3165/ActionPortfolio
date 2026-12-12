@@ -8,6 +8,8 @@
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "Abilities/Tasks/AbilityTask.h"
+#include "AnimNotifyState_AttackWindow.h"
 
 UGA_LightAttack::UGA_LightAttack()
 {
@@ -90,6 +92,8 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		AttackWindowEndWaitEvent->EventReceived.AddDynamic(this, &UGA_LightAttack::OnAttackWindowEnd);
 		AttackWindowEndWaitEvent->ReadyForActivation();
 	}
+
+	
 
 }
 
@@ -219,9 +223,32 @@ void UGA_LightAttack::OnComboCheck(FGameplayEventData PayLoad)
 void UGA_LightAttack::OnAttackWindowBegin(FGameplayEventData PayLoad)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Attack Window Begin"));
+	
+	FName AttackSocketName;
+	const UAnimNotifyState_AttackWindow* Window = 
+		Cast<UAnimNotifyState_AttackWindow>(PayLoad.OptionalObject);
+
+	if (Window)
+	{
+		AttackSocketName = Window->SocketName;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("WARNING :: Attack Socket Name is NULL"));
+	}
+
+	if (IsValid(AbilityTask_AttackTrace = UAbilityTask_AttackTrace::CreateAttackTrace(this, AttackSocketName, AttackRadius)))
+	{
+		AbilityTask_AttackTrace->ReadyForActivation();
+	}
 }
 
 void UGA_LightAttack::OnAttackWindowEnd(FGameplayEventData PayLoad)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Attack Window End"));
+	if (IsValid(AbilityTask_AttackTrace))
+	{
+		AbilityTask_AttackTrace->EndTask();
+		AbilityTask_AttackTrace = nullptr;
+	}
 }

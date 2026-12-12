@@ -10,7 +10,9 @@ void UAnimNotifyState_AttackWindow::NotifyBegin(USkeletalMeshComponent* MeshComp
 	AActor* OwnerActor = MeshComp->GetOwner();
 	if (OwnerActor != nullptr)
 	{
-		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(OwnerActor, Event_AttackWindow_Begin, FGameplayEventData());
+		FGameplayEventData Data;
+		Data.OptionalObject = this;
+		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(OwnerActor, Event_AttackWindow_Begin, Data);
 	}
 }
 

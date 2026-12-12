@@ -15,4 +15,8 @@ class ACTIONPORTFOLIO_API UAnimNotifyState_AttackWindow : public UAnimNotifyStat
 	GENERATED_BODY()
 	virtual void NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float TotalDuration, const FAnimNotifyEventReference& EventReference) override;
 	virtual void NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference) override;
+
+public:
+	UPROPERTY(EditAnywhere)
+	FName SocketName;
 };
