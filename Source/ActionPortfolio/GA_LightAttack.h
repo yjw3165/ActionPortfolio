@@ -42,7 +42,7 @@ public:
 	void OnComboAttack(FGameplayEventData Payload);
 	
 	UFUNCTION()
-	void OnOnComboCheck(FGameplayEventData PayLoad);
+	void OnComboCheck(FGameplayEventData PayLoad);
 
 	double LastInputTime = -1.f;
 
@@ -51,6 +51,13 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	float ComboBufferTime = 0.3f;
+
+	//Attack Window
+	UFUNCTION()
+	void OnAttackWindowBegin(FGameplayEventData PayLoad);
+
+	UFUNCTION()
+	void OnAttackWindowEnd(FGameplayEventData PayLoad);
 
 	//디버그 Sphere 정보
 	UPROPERTY(EditDefaultsOnly)

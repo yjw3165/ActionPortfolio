@@ -162,7 +162,7 @@ void AActionPortfolioCharacter::OnAttack()
 {
 	if (!ASC->TryActivateAbilityByClass(GA_LightAttack))
 	{
-		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(this, Event_Attack_Input,FGameplayEventData());
+		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(this, Event_Attack_Input, FGameplayEventData());
 	}
 }
 

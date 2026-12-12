@@ -55,6 +55,7 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		WaitEventTask->ReadyForActivation	();
 	}
 
+	//추가 인풋 대기 태스크
 	UAbilityTask_WaitGameplayEvent* AttackInputWaitEventTask =
 		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_Attack_Input, nullptr, false, true);
 	if (AttackInputWaitEventTask)
@@ -63,12 +64,31 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		AttackInputWaitEventTask->ReadyForActivation();
 	}
 
+	//콤보 입력 대기 태스크
 	UAbilityTask_WaitGameplayEvent* ComboCheckWaitEventTast =
 		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_Combo_Check, nullptr, false, true);
 	if (ComboCheckWaitEventTast)
 	{
-		ComboCheckWaitEventTast->EventReceived.AddDynamic(this, &UGA_LightAttack::OnOnComboCheck);
+		ComboCheckWaitEventTast->EventReceived.AddDynamic(this, &UGA_LightAttack::OnComboCheck);
 		ComboCheckWaitEventTast->ReadyForActivation();
+	}
+
+	//공격판정 시작이벤트 대기 태스크
+	UAbilityTask_WaitGameplayEvent* AttackWindowBeingWaitEvent =
+		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_AttackWindow_Begin, nullptr, false, true);
+	if (AttackWindowBeingWaitEvent)
+	{
+		AttackWindowBeingWaitEvent->EventReceived.AddDynamic(this, &UGA_LightAttack::OnAttackWindowBegin);
+		AttackWindowBeingWaitEvent->ReadyForActivation();
+	}
+
+	//공격판정 끝이벤트 대기 태스크
+	UAbilityTask_WaitGameplayEvent* AttackWindowEndWaitEvent =
+		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_AttackWindow_End, nullptr, false, true);
+	if (AttackWindowEndWaitEvent)
+	{
+		AttackWindowEndWaitEvent->EventReceived.AddDynamic(this, &UGA_LightAttack::OnAttackWindowEnd);
+		AttackWindowEndWaitEvent->ReadyForActivation();
 	}
 
 }
@@ -177,7 +197,7 @@ void UGA_LightAttack::OnComboAttack(FGameplayEventData Payload)
 	UE_LOG(LogTemp, Warning, TEXT("Combo Input time : %f"), LastInputTime);
 }
 
-void UGA_LightAttack::OnOnComboCheck(FGameplayEventData PayLoad)
+void UGA_LightAttack::OnComboCheck(FGameplayEventData PayLoad)
 {
 	float time = GetWorld()->GetTimeSeconds() - LastInputTime;
 	
@@ -194,4 +214,14 @@ void UGA_LightAttack::OnOnComboCheck(FGameplayEventData PayLoad)
 		//
 		LastInputTime = -1.f;
 	}
+}
+
+void UGA_LightAttack::OnAttackWindowBegin(FGameplayEventData PayLoad)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Attack Window Begin"));
+}
+
+void UGA_LightAttack::OnAttackWindowEnd(FGameplayEventData PayLoad)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Attack Window End"));
 }
