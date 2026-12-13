@@ -34,10 +34,6 @@ public:
 	UFUNCTION()
 	void OnAttackMontageCancelled();
 
-	//Hit 했을 때 콜백
-	UFUNCTION()
-	void OnAttackHit(FGameplayEventData Payload);
-
 	//콤보어택
 	UFUNCTION()
 	void OnComboAttack(FGameplayEventData Payload);
@@ -61,15 +57,13 @@ public:
 	void OnAttackWindowEnd(FGameplayEventData PayLoad);
 
 	UFUNCTION()
-	void OnApplyAttackEffect(AActor* HitActor);
+	void OnAttackHit(AActor* HitActor);
 
 	//AbilityTask_AttackTrace
 	UPROPERTY()
-	TObjectPtr<UAbilityTask_AttackTrace> AbilityTask_AttackTrace;
+	TObjectPtr<UAbilityTask_AttackTrace> AttackTrace;
 
-	//디버그 Sphere 정보
-	UPROPERTY(EditDefaultsOnly)
-	float AttackRange = 150.f;
+	//공격판정 크기
 	UPROPERTY(EditDefaultsOnly)
 	float AttackRadius = 60.f;
 

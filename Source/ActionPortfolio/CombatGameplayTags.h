@@ -2,7 +2,6 @@
 #include "NativeGameplayTags.h"
 
 UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tag_Groggy);
-UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Attack_Hit);
 UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Attack_Input);
 UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combo_Check);
 UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tag_Attacking);

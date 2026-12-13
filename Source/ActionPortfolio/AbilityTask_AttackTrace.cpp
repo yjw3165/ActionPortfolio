@@ -16,11 +16,11 @@ void UAbilityTask_AttackTrace::TickTask(float DeltaTime)
 	{
 		return;
 	}
-	FVector AttackRagneLocation;
-	AttackRagneLocation = Player->GetMesh()->GetSocketLocation(TraceSocketName);
+	FVector AttackRangeLocation;
+	AttackRangeLocation = Player->GetMesh()->GetSocketLocation(TraceSocketName);
 
 	//공격 판정범위 디버그 그리기
-	DrawDebugSphere(GetWorld(), AttackRagneLocation, TraceSocketRadius, 8, FColor::Green, false, 1.f, 0U, 1.f);
+	DrawDebugSphere(GetWorld(), AttackRangeLocation, TraceSocketRadius, 8, FColor::Green, false, 1.f, 0U, 1.f);
 
 	//스윕
 	FCollisionQueryParams QueryParams;
@@ -29,7 +29,7 @@ void UAbilityTask_AttackTrace::TickTask(float DeltaTime)
 	TArray<FHitResult> HitResult;
 	GetWorld()->SweepMultiByObjectType(HitResult,
 		PreviousLocation,
-		AttackRagneLocation,
+		AttackRangeLocation,
 		FQuat::Identity,
 		FCollisionObjectQueryParams(ECC_Pawn),
 		FCollisionShape::MakeSphere(TraceSocketRadius),

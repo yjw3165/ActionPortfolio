@@ -47,17 +47,6 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		PlayMontageTask->ReadyForActivation();
 	}
 
-	//지정된 태그가 발생할 때 까지 기다리는 태스크
-	UAbilityTask_WaitGameplayEvent* WaitEventTask =
-		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_Attack_Hit, nullptr, false, true);
-	if (WaitEventTask)
-	{
-		//지정된 태그 수신되면 발동될 콜백함수 연결
-		//WaitEventTask->EventReceived.AddDynamic(this, &UGA_LightAttack::OnAttackHit);
-		//활성화 준비
-		WaitEventTask->ReadyForActivation	();
-	}
-
 	//추가 인풋 대기 태스크
 	UAbilityTask_WaitGameplayEvent* AttackInputWaitEventTask =
 		UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(this, Event_Attack_Input, nullptr, false, true);
@@ -94,8 +83,6 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 		AttackWindowEndWaitEvent->ReadyForActivation();
 	}
 
-	
-
 }
 
 void UGA_LightAttack::OnAttackMontageEnd()
@@ -108,92 +95,6 @@ void UGA_LightAttack::OnAttackMontageCancelled()
 {
 	UE_LOG(LogTemp, Warning, TEXT("Attack CANCELLED!"));
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
-}
-
-void UGA_LightAttack::OnAttackHit(FGameplayEventData Payload)
-{
-	UE_LOG(LogTemp, Warning, TEXT("OnAttackHit"));
-
-	
-
-	AActor* AttackActor = GetAvatarActorFromActorInfo();
-	if (AttackActor == nullptr)
-	{
-		//AttackActor 정보 없음
-		return;
-	}
-
-
-	FVector Start = AttackActor->GetActorLocation();
-	FVector End = Start + AttackActor->GetActorForwardVector() * AttackRange;
-
-	FCollisionQueryParams QueryParams;
-	QueryParams.AddIgnoredActor(AttackActor);
-
-	TArray<FHitResult> HitResult;
-	GetWorld()->SweepMultiByObjectType(HitResult,
-		Start,
-		End,
-		FQuat::Identity,
-		FCollisionObjectQueryParams(ECC_Pawn),
-		FCollisionShape::MakeSphere(AttackRadius),
-		QueryParams
-	);
-
-	//디버깅 스피어 활성화
-	DrawDebugSphere(GetWorld(), End, AttackRadius, 8, FColor::Red, false, 1.f, 0U, 1.f);
-
-	TSet<AActor*> HitActors;
-
-	for (const FHitResult& Hit : HitResult)
-	{
-		if (AActor* HitActor = Hit.GetActor())
-		{
-			HitActors.Add(HitActor);
-		}
-	}
-
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
-	if (ASC == nullptr)
-	{
-		//ASC 없음
-		return;
-	}
-
-	//일반 공격
-	FGameplayEffectContextHandle NormalAttackContext = ASC->MakeEffectContext();
-	FGameplayEffectSpecHandle NormalAttackSpec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, NormalAttackContext);
-
-	//그로기 상태 공격
-	FGameplayEffectContextHandle GroggyAttackContext = ASC->MakeEffectContext();
-	FGameplayEffectSpecHandle GroggyAttackSpec = ASC->MakeOutgoingSpec(GE_GroggyDamage, 1.f, GroggyAttackContext);
-
-	for (AActor* HitActor : HitActors)
-	{
-		UAbilitySystemComponent* HitActorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor);
-		if (HitActorASC != nullptr)
-		{
-			if (HitActorASC->HasMatchingGameplayTag(Tag_Groggy))
-			{
-				if (GroggyAttackSpec.IsValid())
-				{
-					ASC->ApplyGameplayEffectSpecToTarget(*GroggyAttackSpec.Data.Get(), HitActorASC);
-					UE_LOG(LogTemp, Warning, TEXT("Groggy Attack : Hit Actor : %s"), *HitActor->GetName());
-				}
-			}
-			else
-			{
-				if (NormalAttackSpec.IsValid())
-				{
-					ASC->ApplyGameplayEffectSpecToTarget(*NormalAttackSpec.Data.Get(), HitActorASC);
-					UE_LOG(LogTemp, Warning, TEXT("Normal Attack : Hit Actor : %s"), *HitActor->GetName());
-				}
-			}
-		}
-	}
-
-	
-
 }
 
 void UGA_LightAttack::OnComboAttack(FGameplayEventData Payload)
@@ -211,7 +112,9 @@ void UGA_LightAttack::OnComboCheck(FGameplayEventData PayLoad)
 		//다음 콤보
 		ComboIndex = ComboIndex + 1;
 		FName SectionName(*FString::Printf(TEXT("Attack%02d"), ComboIndex));
-		UE_LOG(LogTemp, Warning, TEXT("Time : %f , SectionName : %s"), time, *SectionName.ToString());
+
+		//입력 타이밍 로그
+		//UE_LOG(LogTemp, Warning, TEXT("Time : %f , SectionName : %s"), time, *SectionName.ToString());
 
 		//다음 콤보 섹션으로 이동
 		MontageJumpToSection(SectionName);
@@ -223,8 +126,6 @@ void UGA_LightAttack::OnComboCheck(FGameplayEventData PayLoad)
 
 void UGA_LightAttack::OnAttackWindowBegin(FGameplayEventData PayLoad)
 {
-	UE_LOG(LogTemp, Warning, TEXT("Attack Window Begin"));
-	
 	FName AttackSocketName;
 	const UAnimNotifyState_AttackWindow* Window = 
 		Cast<UAnimNotifyState_AttackWindow>(PayLoad.OptionalObject);
@@ -238,24 +139,23 @@ void UGA_LightAttack::OnAttackWindowBegin(FGameplayEventData PayLoad)
 		UE_LOG(LogTemp, Warning, TEXT("WARNING :: Attack Socket Name is NULL"));
 	}
 
-	if (IsValid(AbilityTask_AttackTrace = UAbilityTask_AttackTrace::CreateAttackTrace(this, AttackSocketName, AttackRadius)))
+	if (IsValid(AttackTrace = UAbilityTask_AttackTrace::CreateAttackTrace(this, AttackSocketName, AttackRadius)))
 	{
-		AbilityTask_AttackTrace->OnHit.AddDynamic(this, &UGA_LightAttack::OnApplyAttackEffect);
-		AbilityTask_AttackTrace->ReadyForActivation();
+		AttackTrace->OnHit.AddDynamic(this, &UGA_LightAttack::OnAttackHit);
+		AttackTrace->ReadyForActivation();
 	}
 }
 
 void UGA_LightAttack::OnAttackWindowEnd(FGameplayEventData PayLoad)
 {
-	UE_LOG(LogTemp, Warning, TEXT("Attack Window End"));
-	if (IsValid(AbilityTask_AttackTrace))
+	if (IsValid(AttackTrace))
 	{
-		AbilityTask_AttackTrace->EndTask();
-		AbilityTask_AttackTrace = nullptr;
+		AttackTrace->EndTask();
+		AttackTrace = nullptr;
 	}
 }
 
-void UGA_LightAttack::OnApplyAttackEffect(AActor* HitActor)
+void UGA_LightAttack::OnAttackHit(AActor* HitActor)
 {
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
 	if (ASC == nullptr)
