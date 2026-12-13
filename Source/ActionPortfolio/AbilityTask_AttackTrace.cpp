@@ -12,13 +12,45 @@ UAbilityTask_AttackTrace::UAbilityTask_AttackTrace()
 
 void UAbilityTask_AttackTrace::TickTask(float DeltaTime)
 {
-	//공격 판정범위 디버그 그리기
-	ACharacter* Player = Cast<ACharacter>(GetAvatarActor());
-	if (IsValid(Player))
+	if (!IsValid(Player))
 	{
-		FVector AttackRagneLocation = Player->GetMesh()->GetSocketLocation(TraceSocketName);
-		DrawDebugSphere(GetWorld(), AttackRagneLocation, TraceSocketRadius, 8, FColor::Green, false, -1.f, 0U, 1.f);
+		return;
 	}
+	FVector AttackRagneLocation;
+	AttackRagneLocation = Player->GetMesh()->GetSocketLocation(TraceSocketName);
+
+	//공격 판정범위 디버그 그리기
+	DrawDebugSphere(GetWorld(), AttackRagneLocation, TraceSocketRadius, 8, FColor::Green, false, 1.f, 0U, 1.f);
+
+	//스윕
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(GetAvatarActor());
+
+	TArray<FHitResult> HitResult;
+	GetWorld()->SweepMultiByObjectType(HitResult,
+		PreviousLocation,
+		AttackRagneLocation,
+		FQuat::Identity,
+		FCollisionObjectQueryParams(ECC_Pawn),
+		FCollisionShape::MakeSphere(TraceSocketRadius),
+		QueryParams
+	);
+
+	for (const FHitResult& Hit : HitResult)
+	{
+		if (AActor* HitActor = Hit.GetActor())
+		{
+			if (!HitActors.Contains(HitActor))
+			{
+				HitActors.Add(HitActor);
+				OnHit.Broadcast(HitActor);
+
+				UE_LOG(LogTemp, Warning, TEXT("HitActor : %s"), *HitActor->GetName());
+			}
+		}
+	}
+
+	PreviousLocation = Player->GetMesh()->GetSocketLocation(TraceSocketName);
 }
 
 UAbilityTask_AttackTrace* UAbilityTask_AttackTrace::CreateAttackTrace(UGameplayAbility* OwningAbility, FName SocketName, float Radius)
@@ -27,4 +59,14 @@ UAbilityTask_AttackTrace* UAbilityTask_AttackTrace::CreateAttackTrace(UGameplayA
 	Task->TraceSocketName = SocketName;
 	Task->TraceSocketRadius = Radius;
 	return Task;
+}
+
+void UAbilityTask_AttackTrace::Activate()
+{
+	Player = Cast<ACharacter>(GetAvatarActor());
+	if (IsValid(Player))
+	{
+		PreviousLocation = Player->GetMesh()->GetSocketLocation(TraceSocketName);
+	}
+
 }

@@ -60,6 +60,9 @@ public:
 	UFUNCTION()
 	void OnAttackWindowEnd(FGameplayEventData PayLoad);
 
+	UFUNCTION()
+	void OnApplyAttackEffect(AActor* HitActor);
+
 	//AbilityTask_AttackTrace
 	UPROPERTY()
 	TObjectPtr<UAbilityTask_AttackTrace> AbilityTask_AttackTrace;

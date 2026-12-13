@@ -10,6 +10,7 @@
 #include "AbilitySystemComponent.h"
 #include "Abilities/Tasks/AbilityTask.h"
 #include "AnimNotifyState_AttackWindow.h"
+#include "GameFramework/Character.h"
 
 UGA_LightAttack::UGA_LightAttack()
 {
@@ -52,7 +53,7 @@ void UGA_LightAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 	if (WaitEventTask)
 	{
 		//지정된 태그 수신되면 발동될 콜백함수 연결
-		WaitEventTask->EventReceived.AddDynamic(this, &UGA_LightAttack::OnAttackHit);
+		//WaitEventTask->EventReceived.AddDynamic(this, &UGA_LightAttack::OnAttackHit);
 		//활성화 준비
 		WaitEventTask->ReadyForActivation	();
 	}
@@ -239,6 +240,7 @@ void UGA_LightAttack::OnAttackWindowBegin(FGameplayEventData PayLoad)
 
 	if (IsValid(AbilityTask_AttackTrace = UAbilityTask_AttackTrace::CreateAttackTrace(this, AttackSocketName, AttackRadius)))
 	{
+		AbilityTask_AttackTrace->OnHit.AddDynamic(this, &UGA_LightAttack::OnApplyAttackEffect);
 		AbilityTask_AttackTrace->ReadyForActivation();
 	}
 }
@@ -250,5 +252,44 @@ void UGA_LightAttack::OnAttackWindowEnd(FGameplayEventData PayLoad)
 	{
 		AbilityTask_AttackTrace->EndTask();
 		AbilityTask_AttackTrace = nullptr;
+	}
+}
+
+void UGA_LightAttack::OnApplyAttackEffect(AActor* HitActor)
+{
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
+	if (ASC == nullptr)
+	{
+		//ASC 없음
+		return;
+	}
+
+	//일반 공격
+	FGameplayEffectContextHandle NormalAttackContext = ASC->MakeEffectContext();
+	FGameplayEffectSpecHandle NormalAttackSpec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, NormalAttackContext);
+
+	//그로기 상태 공격
+	FGameplayEffectContextHandle GroggyAttackContext = ASC->MakeEffectContext();
+	FGameplayEffectSpecHandle GroggyAttackSpec = ASC->MakeOutgoingSpec(GE_GroggyDamage, 1.f, GroggyAttackContext);
+	
+	UAbilitySystemComponent* HitActorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor);
+	if (HitActorASC != nullptr)
+	{
+		if (HitActorASC->HasMatchingGameplayTag(Tag_Groggy))
+		{
+			if (GroggyAttackSpec.IsValid())
+			{
+				ASC->ApplyGameplayEffectSpecToTarget(*GroggyAttackSpec.Data.Get(), HitActorASC);
+				UE_LOG(LogTemp, Warning, TEXT("Groggy Attack : Hit Actor : %s"), *HitActor->GetName());
+			}
+		}
+		else
+		{
+			if (NormalAttackSpec.IsValid())
+			{
+				ASC->ApplyGameplayEffectSpecToTarget(*NormalAttackSpec.Data.Get(), HitActorASC);
+				UE_LOG(LogTemp, Warning, TEXT("Normal Attack : Hit Actor : %s"), *HitActor->GetName());
+			}
+		}
 	}
 }
