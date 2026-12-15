@@ -20,7 +20,7 @@ void UAbilityTask_AttackTrace::TickTask(float DeltaTime)
 	AttackRangeLocation = Player->GetMesh()->GetSocketLocation(TraceSocketName);
 
 	//공격 판정범위 디버그 그리기
-	DrawDebugSphere(GetWorld(), AttackRangeLocation, TraceSocketRadius, 8, FColor::Green, false, 1.f, 0U, 1.f);
+	DrawDebugSphere(GetWorld(), AttackRangeLocation, TraceSocketRadius/2, 8, FColor::Red, false, 1.f, 0U, 1.f);
 
 	//스윕
 	FCollisionQueryParams QueryParams;
