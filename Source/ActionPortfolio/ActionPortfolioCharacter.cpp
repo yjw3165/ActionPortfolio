@@ -58,8 +58,6 @@ void AActionPortfolioCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	ASC->InitAbilityActorInfo(this, this);
-	ASC->GiveAbility(GA_LightAttack);
 }
 
 void AActionPortfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

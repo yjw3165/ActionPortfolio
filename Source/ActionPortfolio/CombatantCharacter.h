@@ -22,8 +22,6 @@ public:
 	ACombatantCharacter();
 	virtual void BeginPlay() override;
 
-	virtual void Tick(float DeltaTime) override;
-
 	/* GAS TEST */
 protected:
 	UPROPERTY(VisibleAnywhere)
@@ -39,25 +37,9 @@ protected:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UGameplayAbility> GA_LightAttack;
 
-	/** Jump Input Action */
-	UPROPERTY(EditAnywhere, Category = "Input")
-	UInputAction* AttackAction;
-
 	UFUNCTION()
 	void OnAttack();
 
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
-
-
-
-	//TEST CODE
-protected:
-	UFUNCTION(Exec)
-	void TestGuardDamage();
-
-	UFUNCTION(Exec)
-	void TestEnemyDamage();
-
-
 };
