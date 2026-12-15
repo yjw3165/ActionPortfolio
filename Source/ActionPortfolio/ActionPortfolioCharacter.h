@@ -5,9 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
-#include "AbilitySystemInterface.h"
-#include "CombatAttributeSet.h"
-#include "CombatComponent.h"
+#include "CombatantCharacter.h"
 #include "ActionPortfolioCharacter.generated.h"
 
 class USpringArmComponent;
@@ -22,7 +20,7 @@ DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
  *  Implements a controllable orbiting camera
  */
 UCLASS(abstract)
-class AActionPortfolioCharacter : public ACharacter , public IAbilitySystemInterface
+class AActionPortfolioCharacter : public ACombatantCharacter
 {
 	GENERATED_BODY()
 
@@ -95,36 +93,5 @@ public:
 
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
-
-/* GAS TEST */
-protected:
-	UPROPERTY(VisibleAnywhere)
-	TObjectPtr<UCombatComponent> CombatComponent;
-
-	UPROPERTY(VisibleAnywhere)
-	TObjectPtr<UAbilitySystemComponent> ASC;
-	UPROPERTY(VisibleAnywhere)
-	TObjectPtr<UCombatAttributeSet> CombatAttributeSet;
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<UGameplayEffect> GE_GuardDamage;
-
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<UGameplayAbility> GA_LightAttack;
-
-	/** Jump Input Action */
-	UPROPERTY(EditAnywhere, Category = "Input")
-	UInputAction* AttackAction;
-
-	UFUNCTION()
-	void OnAttack();
-
-	UFUNCTION(Exec)
-	void TestGuardDamage();
-
-	UFUNCTION(Exec)
-	void TestEnemyDamage();
-
-public:
-	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 };
 

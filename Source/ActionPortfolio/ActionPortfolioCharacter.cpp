@@ -10,11 +10,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
-#include "AbilitySystemComponent.h"
-#include "GameplayEffect.h"
 #include "CombatGameplayTags.h"
-#include "LockOnComponent.h"
-#include "AbilitySystemBlueprintLibrary.h"
 #include "ActionPortfolioPlayerController.h"
 #include "ActionPortfolio.h"
 
@@ -56,9 +52,6 @@ AActionPortfolioCharacter::AActionPortfolioCharacter()
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
 
-	ASC = CreateDefaultSubobject<UAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
-	CombatAttributeSet = CreateDefaultSubobject<UCombatAttributeSet>(TEXT("CombatAttributeSet"));
-	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
 }
 
 void AActionPortfolioCharacter::BeginPlay()
@@ -156,49 +149,4 @@ void AActionPortfolioCharacter::DoJumpEnd()
 {
 	// signal the character to stop jumping
 	StopJumping();
-}
-
-void AActionPortfolioCharacter::OnAttack()
-{
-	if (!ASC->TryActivateAbilityByClass(GA_LightAttack))
-	{
-		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(this, Event_Attack_Input, FGameplayEventData());
-	}
-}
-
-void AActionPortfolioCharacter::TestGuardDamage()
-{
-	FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
-	FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, Context);
-	if (Spec.IsValid())
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Execute TestGuardDamage"));
-		ASC->ApplyGameplayEffectSpecToSelf(*Spec.Data.Get());
-		return;
-	}
-}
-
-void AActionPortfolioCharacter::TestEnemyDamage()
-{
-	
-	ULockOnComponent* TargetLockOnComponent = GetController()->GetComponentByClass<ULockOnComponent>();
-	if (TargetLockOnComponent != nullptr)
-	{
-		AActor* TargetActor = TargetLockOnComponent->GetLockOnActor();
-		if (TargetActor != nullptr)
-		{
-			UAbilitySystemComponent* TargetASC = TargetActor->GetComponentByClass<UAbilitySystemComponent>();
-			if (TargetASC != nullptr)
-			{
-					FGameplayEffectContextHandle Context = ASC->MakeEffectContext();
-				FGameplayEffectSpecHandle Spec = ASC->MakeOutgoingSpec(GE_GuardDamage, 1.f, Context);
-				ASC->ApplyGameplayEffectSpecToTarget(*Spec.Data.Get(), TargetASC);
-			}
-		}
-	}
-}
-
-UAbilitySystemComponent* AActionPortfolioCharacter::GetAbilitySystemComponent() const
-{
-	return ASC.Get();
 }
