@@ -10,7 +10,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
-#include "CombatGameplayTags.h"
+#include "GAS/CombatGameplayTags.h"
 #include "ActionPortfolioPlayerController.h"
 #include "ActionPortfolio.h"
 
@@ -147,4 +147,9 @@ void AActionPortfolioCharacter::DoJumpEnd()
 {
 	// signal the character to stop jumping
 	StopJumping();
+}
+
+void AActionPortfolioCharacter::OnGroggy(bool bIsGroggy)
+{
+
 }

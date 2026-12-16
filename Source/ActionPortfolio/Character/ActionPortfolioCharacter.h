@@ -89,7 +89,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Input")
 	virtual void DoJumpEnd();
 
-
+	virtual void OnGroggy(bool bIsGroggy) override;
 
 public:
 

@@ -9,7 +9,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "Abilities/Tasks/AbilityTask.h"
-#include "AnimNotifyState_AttackWindow.h"
+#include "Anim/AnimNotifyState_AttackWindow.h"
 #include "GameFramework/Character.h"
 
 UGA_LightAttack::UGA_LightAttack()

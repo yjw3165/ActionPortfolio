@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
-#include "LockOnComponent.h"
+#include "LockOn/LockOnComponent.h"
 #include "LockOnTestActor.h"
 #include "ActionPortfolioPlayerController.generated.h"
 

@@ -4,10 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "LockOnTarget.h"
+#include "LockOn/LockOnTarget.h"
 #include "AbilitySystemInterface.h"
-#include "CombatAttributeSet.h"
-#include "CombatComponent.h"
+#include "GAS/CombatAttributeSet.h"
+#include "GAS/CombatComponent.h"
 #include "LockOnTestActor.generated.h"
 
 class UStaticMeshComponent;
@@ -62,6 +62,5 @@ public:
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
-	UFUNCTION()
-	void OnGroggy(bool bisGroggy);
+	
 };

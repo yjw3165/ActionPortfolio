@@ -4,8 +4,8 @@
 #include "CombatantCharacter.h"
 #include "AbilitySystemComponent.h"
 #include "GameplayEffect.h"
-#include "CombatGameplayTags.h"
-#include "LockOnComponent.h"
+#include "GAS/CombatGameplayTags.h"
+#include "LockOn/LockOnComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "InputActionValue.h"
 
@@ -27,6 +27,8 @@ void ACombatantCharacter::BeginPlay()
 	
 	ASC->InitAbilityActorInfo(this, this);
 	ASC->GiveAbility(GA_LightAttack);
+
+	CombatComponent->OnGroggyChangedDelegate.AddDynamic(this, &ACombatantCharacter::OnGroggy);
 }
 
 void ACombatantCharacter::OnAttack()
@@ -35,6 +37,11 @@ void ACombatantCharacter::OnAttack()
 	{
 		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(this, Event_Attack_Input, FGameplayEventData());
 	}
+}
+
+void ACombatantCharacter::OnGroggy(bool bIsGroggy)
+{
+
 }
 
 UAbilitySystemComponent* ACombatantCharacter::GetAbilitySystemComponent() const

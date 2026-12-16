@@ -5,8 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "AbilitySystemInterface.h"
-#include "CombatAttributeSet.h"
-#include "CombatComponent.h"
+#include "GAS/CombatAttributeSet.h"
+#include "GAS/CombatComponent.h"
 #include "CombatantCharacter.generated.h"
 
 class UInputAction;
@@ -39,6 +39,9 @@ protected:
 
 	UFUNCTION()
 	void OnAttack();
+
+	UFUNCTION()
+	virtual void OnGroggy(bool bIsGroggy);
 
 public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;

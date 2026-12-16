@@ -1,8 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
-#include "GameFramework/Character.h"
 #include "AbilityTask_AttackTrace.h"
+#include "GameFramework/Character.h"
+
 
 
 UAbilityTask_AttackTrace::UAbilityTask_AttackTrace()

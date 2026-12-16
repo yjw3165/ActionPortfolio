@@ -3,7 +3,7 @@
 
 #include "AnimNotifyState_AttackWindow.h"
 #include "AbilitySystemBlueprintLibrary.h"
-#include "CombatGameplayTags.h"
+#include "GAS/CombatGameplayTags.h"
 
 void UAnimNotifyState_AttackWindow::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float TotalDuration, const FAnimNotifyEventReference& EventReference)
 {

@@ -3,7 +3,7 @@
 
 #include "AnimNotify_ComboCheck.h"
 #include "AbilitySystemBlueprintLibrary.h"
-#include "CombatGameplayTags.h"
+#include "GAS/CombatGameplayTags.h"
 
 void UAnimNotify_ComboCheck::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference)
 {

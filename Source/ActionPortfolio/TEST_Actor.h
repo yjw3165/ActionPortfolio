@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "LockOnComponent.h"
+#include "LockOn/LockOnComponent.h"
 #include "TEST_Actor.generated.h"
 
 

@@ -49,11 +49,6 @@ void ALockOnTestActor::BeginPlay()
 	Super::BeginPlay();
 	
 	ASC->InitAbilityActorInfo(this, this);
-	CombatComponent->OnGroggyChangedDelegate.AddDynamic(this, &ALockOnTestActor::OnGroggy);
-
-
-	
-	
 }
 
 // Called every frame
@@ -88,15 +83,5 @@ UAbilitySystemComponent* ALockOnTestActor::GetAbilitySystemComponent() const
 	return ASC.Get();
 }
 
-void ALockOnTestActor::OnGroggy(bool bisGroggy)
-{
-	if (bisGroggy)
-	{
-		SkeletalMeshComponent->SetMaterial(0, GroggyMaterial);
-	}
-	else
-	{
-		SkeletalMeshComponent->SetMaterial(0, DefaultMaterial);
-	}
-}
+
 
