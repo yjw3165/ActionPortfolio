@@ -173,8 +173,22 @@ void UGA_LightAttack::OnAttackHit(AActor* HitActor)
 	FGameplayEffectSpecHandle GroggyAttackSpec = ASC->MakeOutgoingSpec(GE_GroggyDamage, 1.f, GroggyAttackContext);
 	
 	UAbilitySystemComponent* HitActorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor);
+
 	if (HitActorASC != nullptr)
 	{
+		//빈 태그 컨테이너 선언
+		FGameplayTagContainer FindTagContainer;
+		//찾을 태그 추가
+		FindTagContainer.AddTag(Tag_Team);
+
+		//액터의 태그 전부 태그 컨테이너에 복사
+		FindTagContainer = ASC->GetOwnedGameplayTags().Filter(FindTagContainer);
+
+		if (HitActorASC->HasAnyMatchingGameplayTags(FindTagContainer))
+		{
+			return;
+		}
+
 		if (HitActorASC->HasMatchingGameplayTag(Tag_Groggy))
 		{
 			if (GroggyAttackSpec.IsValid())

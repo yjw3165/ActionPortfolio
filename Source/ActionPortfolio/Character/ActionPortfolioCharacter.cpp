@@ -62,6 +62,7 @@ AActionPortfolioCharacter::AActionPortfolioCharacter()
 void AActionPortfolioCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+	ASC->AddLooseGameplayTag(Team_Player);
 
 }
 

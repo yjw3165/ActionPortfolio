@@ -20,7 +20,7 @@ AEnemyCharacter::AEnemyCharacter()
 void AEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	ASC->AddLooseGameplayTag(Team_Enemy);
 }
 
 void AEnemyCharacter::Tick(float DeltaTime)
