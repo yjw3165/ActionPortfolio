@@ -2,6 +2,9 @@
 
 
 #include "EnemyCharacter.h"
+#include "GAS/CombatGameplayTags.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "Kismet/GameplayStatics.h"
 
 AEnemyCharacter::AEnemyCharacter()
 {
@@ -55,4 +58,37 @@ void AEnemyCharacter::OnLockReleased_Implementation()
 FVector AEnemyCharacter::GetLockOnPointLocation_Implementation() const
 {
 	return LockOnPoint->GetComponentLocation();
+}
+
+void AEnemyCharacter::StartTestAttack()
+{
+	GetWorldTimerManager().SetTimer(
+		AttackTimerHandle,
+		this,
+		&AEnemyCharacter::TestAttack,
+		AttackInterval,
+		true
+		);
+
+}
+
+void AEnemyCharacter::TestAttack()
+{
+	if (!ASC->HasMatchingGameplayTag(Tag_Attacking))
+	{
+		APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+		if (!IsValid(PlayerPawn))
+		{
+			return;
+		}
+		double YawToPlayer = UKismetMathLibrary::FindLookAtRotation(GetActorLocation(), PlayerPawn->GetActorLocation()).Yaw;
+		SetActorRotation(FRotator(0.f, YawToPlayer, 0.f));
+	}
+
+	OnAttack();
+}
+
+void AEnemyCharacter::StopTestAttack()
+{
+	GetWorldTimerManager().ClearTimer(AttackTimerHandle);
 }

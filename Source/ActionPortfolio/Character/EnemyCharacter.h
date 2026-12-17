@@ -42,5 +42,19 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Material")
 	UMaterialInterface* GroggyMaterial;
 
+public:
+	//AttackTestCode
+	UPROPERTY(EditAnywhere)
+	float AttackInterval = 3.f;
+
+	FTimerHandle AttackTimerHandle;
+
+	UFUNCTION()
+	void StartTestAttack();
+
+	void TestAttack();
+
+	UFUNCTION()
+	void StopTestAttack();
 
 };

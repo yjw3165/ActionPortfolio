@@ -98,5 +98,13 @@ public:
 
 	/** Returns FollowCamera subobject **/
 	FORCEINLINE class UCameraComponent* GetFollowCamera() const { return FollowCamera; }
+
+
+	/*TEST CODE*/
+	UFUNCTION(Exec)
+	void StartGuardTest();
+
+	UFUNCTION(Exec)
+	void StopGuardTest();
 };
 

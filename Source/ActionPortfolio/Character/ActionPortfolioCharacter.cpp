@@ -11,6 +11,11 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "GAS/CombatGameplayTags.h"
+
+#include "Kismet/GameplayStatics.h"
+//지금은 가드 테스트 코드 실행용 Include, 필요없으면 나중에 지워야함
+#include "EnemyCharacter.h"
+
 #include "ActionPortfolioPlayerController.h"
 #include "ActionPortfolio.h"
 
@@ -152,4 +157,29 @@ void AActionPortfolioCharacter::DoJumpEnd()
 void AActionPortfolioCharacter::OnGroggy(bool bIsGroggy)
 {
 
+}
+
+void AActionPortfolioCharacter::StartGuardTest()
+{
+	
+	TArray<AActor*> FindActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemyCharacter::StaticClass(), FindActors);
+
+	for (AActor* FindActor : FindActors)
+	{
+		AEnemyCharacter* EnemyCharacter = Cast<AEnemyCharacter>(FindActor);
+		EnemyCharacter->StartTestAttack();
+	}
+}
+
+void AActionPortfolioCharacter::StopGuardTest()
+{
+	TArray<AActor*> FindActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AEnemyCharacter::StaticClass(), FindActors);
+
+	for (AActor* FindActor : FindActors)
+	{
+		AEnemyCharacter* EnemyCharacter = Cast<AEnemyCharacter>(FindActor);
+		EnemyCharacter->StopTestAttack();
+	}
 }
